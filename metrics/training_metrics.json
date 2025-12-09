@@ -1,0 +1,68 @@
+{
+  "model": "RandomForestRegressor",
+  "data_source": "cleaned_data.json",
+  "training_date": "2025-12-03T12:27:59.422677",
+  "training_time_seconds": 0.528274,
+  "dataset_size": {
+    "train": 9059,
+    "test": 2265,
+    "total": 11324
+  },
+  "features": [
+    "surface",
+    "bedrooms",
+    "rooms",
+    "bathrooms",
+    "governorate_encoded",
+    "delegation_encoded",
+    "district_encoded",
+    "property_type_encoded",
+    "surface_category_encoded",
+    "price_per_m2",
+    "bedrooms_ratio",
+    "is_luxury",
+    "location_tier",
+    "governorate_mean_price",
+    "delegation_mean_price",
+    "district_mean_price",
+    "delegation_mean_price_per_m2",
+    "delegation_tier",
+    "governorate_price_ratio",
+    "delegation_price_ratio",
+    "delegation_luxury_density",
+    "bedrooms",
+    "bedrooms_ratio",
+    "rooms",
+    "bathrooms",
+    "delegation_encoded",
+    "district_encoded"
+  ],
+  "n_features": 27,
+  "train_metrics": {
+    "mae": 61209.3012134053,
+    "rmse": 195834.02679025926,
+    "r2": 0.9297947657671503,
+    "mape": 17.245151537136
+  },
+  "test_metrics": {
+    "mae": 91469.78841025016,
+    "rmse": 258890.07493496282,
+    "r2": 0.874906055876588,
+    "mape": 27.223594571951683
+  },
+  "cross_validation": {
+    "cv_folds": 5,
+    "cv_r2_mean": 0.8353180970169634,
+    "cv_r2_std": 0.034551566479612945
+  },
+  "model_params": {
+    "n_estimators": 200,
+    "max_depth": 20,
+    "min_samples_split": 5,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "random_state": 42,
+    "n_jobs": -1,
+    "verbose": 1
+  }
+}

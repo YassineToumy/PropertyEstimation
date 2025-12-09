@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigDatis - Estimation de Prix Immobilier</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+        
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .form-group select,
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        .form-group select:focus,
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .required {
+            color: #e74c3c;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        /* Result Box */
+        .result-box {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-price {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        
+        .result-confidence {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+        
+        .result-summary {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        /* Feedback Buttons */
+        .feedback-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .feedback-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .feedback-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .feedback-btn.good {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .feedback-btn.bad {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🏠 BigDatis - Estimation de Prix Immobilier</h1>
+            <p>Modèle d'Intelligence Artificielle pour le Grand Tunis</p>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('estimator')">
+                🎯 Estimateur de Prix
+            </button>
+            <button class="tab" onclick="switchTab('stats')">
+                📊 Statistiques du Modèle
+            </button>
+            <button class="tab" onclick="switchTab('charts')">
+                📈 Graphiques & Analyses
+            </button>
+        </div>
+
+        <!-- Tab 1: Estimateur de Prix -->
+        <div id="estimator-tab" class="tab-content active">
+            <div class="card">
+                <h2>🏡 Estimez le Prix de Votre Bien</h2>
+                
+                <form id="estimate-form">
+                    <div class="form-grid">
+                        <!-- Gouvernorat -->
+                        <div class="form-group">
+                            <label>Gouvernorat <span class="required">*</span></label>
+                            <select id="governorate" name="governorate" required>
+                                <option value="">-- Sélectionnez --</option>
+                            </select>
+                        </div>
+
+                        <!-- Délégation -->
+                        <div class="form-group">
+                            <label>Délégation</label>
+                            <select id="delegation" name="delegation">
+                                <option value="Unknown">-- Sélectionnez d'abord le gouvernorat --</option>
+                            </select>
+                        </div>
+
+                        <!-- District -->
+                        <div class="form-group">
+                            <label>District / Quartier</label>
+                            <select id="district" name="district">
+                                <option value="Unknown">-- Sélectionnez d'abord la délégation --</option>
+                            </select>
+                        </div>
+
+                        <!-- Type de propriété -->
+                        <div class="form-group">
+                            <label>Type de Bien <span class="required">*</span></label>
+                            <select id="property_type" name="property_type" required>
+                                <option value="">-- Sélectionnez --</option>
+                            </select>
+                        </div>
+
+                        <!-- Type de transaction -->
+                        <div class="form-group">
+                            <label>Type de Transaction <span class="required">*</span></label>
+                            <select id="transaction_type" name="transaction_type" required>
+                                <option value="">-- Sélectionnez --</option>
+                                <option value="acheter">Vente</option>
+                                <option value="louer">Location</option>
+                            </select>
+                        </div>
+
+                        <!-- Surface -->
+                        <div class="form-group">
+                            <label>Surface (m²) <span class="required">*</span></label>
+                            <input type="number" id="surface" name="surface" min="10" max="5000" required placeholder="Ex: 120">
+                        </div>
+
+                        <!-- Chambres -->
+                        <div class="form-group">
+                            <label>Nombre de Chambres</label>
+                            <input type="number" id="bedrooms" name="bedrooms" min="0" max="10" placeholder="Ex: 3">
+                        </div>
+
+                        <!-- Pièces -->
+                        <div class="form-group">
+                            <label>Nombre de Pièces</label>
+                            <input type="number" id="rooms" name="rooms" min="0" max="20" placeholder="Ex: 4">
+                        </div>
+
+                        <!-- Salles de bain -->
+                        <div class="form-group">
+                            <label>Salles de Bain</label>
+                            <input type="number" id="bathrooms" name="bathrooms" min="1" max="5" placeholder="Ex: 1">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        🔮 Estimer le Prix
+                    </button>
+                </form>
+
+                <!-- Loading -->
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Calcul en cours...</p>
+                </div>
+
+                <!-- Result Box -->
+                <div id="result-box" class="result-box">
+                    <h3>💰 Prix Estimé</h3>
+                    <div id="result-price" class="result-price"></div>
+                    <div id="result-confidence" class="result-confidence"></div>
+                    
+                    <div id="result-summary" class="result-summary"></div>
+
+                    <p style="margin-top: 20px; font-size: 0.95rem;">Cette estimation est-elle précise ?</p>
+                    <div class="feedback-buttons">
+                        <button class="feedback-btn good" onclick="submitFeedback('good')">
+                            ✅ Bonne Estimation
+                        </button>
+                        <button class="feedback-btn bad" onclick="submitFeedback('bad')">
+                            ❌ Manque de Précision
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Statistiques -->
+        <div id="stats-tab" class="tab-content">
+            <div class="card">
+                <h2>📊 Statistiques du Modèle</h2>
+                
+                <div class="stats-grid" id="stats-grid">
+                    <!-- Stats will be loaded here -->
+                    <div class="stat-box">
+                        <div class="stat-label">R² Score</div>
+                        <div class="stat-value" id="stat-r2">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Erreur Moyenne (MAE)</div>
+                        <div class="stat-value" id="stat-mae">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Dataset Total</div>
+                        <div class="stat-value" id="stat-total">-</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Features Utilisées</div>
+                        <div class="stat-value" id="stat-features">-</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                    <h3 style="margin-bottom: 15px; color: #333;">ℹ️ Informations Détaillées</h3>
+                    <div id="detailed-stats" style="font-size: 0.95rem; color: #555;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Graphiques -->
+        <div id="charts-tab" class="tab-content">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>📍 Distribution par Gouvernorat</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-governorate"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>🏠 Distribution par Type de Propriété</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-property-type"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>💰 Prix Moyen par Gouvernorat</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-avg-price"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>📊 Distribution des Prix</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-price-dist"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>📐 Distribution des Surfaces</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chart-surface-dist"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let locationsData = null;
+        let currentPrediction = null;
+        let charts = {};
+
+        // Initialisation au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocations();
+            loadStats();
+            loadCharts();
+            setupFormListeners();
+        });
+
+        // Switch entre les tabs
+        function switchTab(tabName) {
+            // Cacher tous les tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Afficher le tab sélectionné
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Charger les listes de choix
+        async function loadLocations() {
+            try {
+                const response = await fetch('/api/locations');
+                locationsData = await response.json();
+
+                // Remplir gouvernorats
+                const govSelect = document.getElementById('governorate');
+                locationsData.governorates.forEach(gov => {
+                    const option = document.createElement('option');
+                    option.value = gov;
+                    option.textContent = gov;
+                    govSelect.appendChild(option);
+                });
+
+                // Remplir types de propriété
+                const typeSelect = document.getElementById('property_type');
+                locationsData.property_types.forEach(type => {
+                    const option = document.createElement('option');
+                    option.value = type;
+                    option.textContent = type;
+                    typeSelect.appendChild(option);
+                });
+
+            } catch (error) {
+                console.error('Erreur chargement locations:', error);
+            }
+        }
+
+        // Setup form listeners
+        function setupFormListeners() {
+            // Gouvernorat change → Update délégations
+            document.getElementById('governorate').addEventListener('change', function(e) {
+                const gov = e.target.value;
+                const delegSelect = document.getElementById('delegation');
+                delegSelect.innerHTML = '<option value="Unknown">-- Sélectionnez --</option>';
+
+                if (gov && locationsData) {
+                    const delegations = locationsData.delegations_by_governorate[gov] || [];
+                    delegations.forEach(deleg => {
+                        const option = document.createElement('option');
+                        option.value = deleg;
+                        option.textContent = deleg;
+                        delegSelect.appendChild(option);
+                    });
+                }
+
+                // Reset district
+                document.getElementById('district').innerHTML = '<option value="Unknown">-- Sélectionnez une délégation --</option>';
+            });
+
+            // Délégation change → Update districts
+            document.getElementById('delegation').addEventListener('change', function(e) {
+                const gov = document.getElementById('governorate').value;
+                const deleg = e.target.value;
+                const districtSelect = document.getElementById('district');
+                districtSelect.innerHTML = '<option value="Unknown">-- Sélectionnez --</option>';
+
+                if (gov && deleg && deleg !== 'Unknown' && locationsData) {
+                    const key = `${gov}|${deleg}`;
+                    const districts = locationsData.districts_by_delegation[key] || [];
+                    districts.forEach(district => {
+                        const option = document.createElement('option');
+                        option.value = district;
+                        option.textContent = district;
+                        districtSelect.appendChild(option);
+                    });
+                }
+            });
+
+            // Form submit
+            document.getElementById('estimate-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                predictPrice();
+            });
+        }
+
+        // Prédire le prix
+        async function predictPrice() {
+            const form = document.getElementById('estimate-form');
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('result-box').classList.remove('show');
+
+            try {
+                const response = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    currentPrediction = result;
+                    displayResult(result);
+                } else {
+                    alert('Erreur: ' + result.error);
+                }
+
+            } catch (error) {
+                console.error('Erreur prédiction:', error);
+                alert('Erreur lors de la prédiction');
+            } finally {
+                document.getElementById('loading').classList.remove('show');
+            }
+        }
+
+        // Afficher le résultat
+        function displayResult(result) {
+            const price = result.predicted_price;
+            const min = result.confidence_interval.min;
+            const max = result.confidence_interval.max;
+            const summary = result.property_summary;
+
+            document.getElementById('result-price').textContent = 
+                price.toLocaleString('fr-FR') + ' TND';
+            
+            document.getElementById('result-confidence').textContent = 
+                `Intervalle de confiance: ${min.toLocaleString('fr-FR')} - ${max.toLocaleString('fr-FR')} TND`;
+            
+            document.getElementById('result-summary').innerHTML = `
+                <strong>📋 Résumé de votre bien:</strong><br>
+                📍 ${summary.governorate} - ${summary.delegation}<br>
+                🏠 ${summary.type}<br>
+                📐 ${summary.surface} m²<br>
+                💼 ${summary.transaction === 'acheter' ? 'Vente' : 'Location'}
+            `;
+
+            document.getElementById('result-box').classList.add('show');
+        }
+
+        // Submit feedback
+        async function submitFeedback(feedbackType) {
+            if (!currentPrediction) return;
+
+            const feedbackData = {
+                predicted_price: currentPrediction.predicted_price,
+                feedback_type: feedbackType,
+                property_data: currentPrediction.property_summary
+            };
+
+            try {
+                const response = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(feedbackData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                }
+            } catch (error) {
+                console.error('Erreur feedback:', error);
+            }
+        }
+
+        // Charger les statistiques
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const stats = await response.json();
+
+                document.getElementById('stat-r2').textContent = 
+                    (stats.performance.r2_score * 100).toFixed(2) + '%';
+                
+                document.getElementById('stat-mae').textContent = 
+                    stats.performance.mae.toLocaleString('fr-FR') + ' TND';
+                
+                document.getElementById('stat-total').textContent = 
+                    stats.dataset.total.toLocaleString('fr-FR');
+                
+                document.getElementById('stat-features').textContent = 
+                    stats.dataset.features;
+
+                // Informations détaillées
+                document.getElementById('detailed-stats').innerHTML = `
+                    <p><strong>Modèle:</strong> ${stats.model_info.type}</p>
+                    <p><strong>Date d'entraînement:</strong> ${new Date(stats.model_info.training_date).toLocaleDateString('fr-FR')}</p>
+                    <p><strong>Dataset Train:</strong> ${stats.dataset.train.toLocaleString('fr-FR')} propriétés</p>
+                    <p><strong>Dataset Test:</strong> ${stats.dataset.test.toLocaleString('fr-FR')} propriétés</p>
+                    <p><strong>RMSE:</strong> ${stats.performance.rmse.toLocaleString('fr-FR')} TND</p>
+                    <p><strong>MAPE:</strong> ${stats.performance.mape.toFixed(2)}%</p>
+                    <p><strong>Cross-Validation R²:</strong> ${(stats.cross_validation.r2_mean * 100).toFixed(2)}% (±${(stats.cross_validation.r2_std * 100).toFixed(2)}%)</p>
+                `;
+
+            } catch (error) {
+                console.error('Erreur chargement stats:', error);
+            }
+        }
+
+        // Charger les graphiques
+        async function loadCharts() {
+            try {
+                const response = await fetch('/api/charts');
+                const data = await response.json();
+
+                // Chart 1: Gouvernorats
+                charts.governorate = new Chart(document.getElementById('chart-governorate'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.governorate_distribution.labels,
+                        datasets: [{
+                            label: 'Nombre de propriétés',
+                            data: data.governorate_distribution.values,
+                            backgroundColor: '#667eea'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Chart 2: Types de propriété
+                charts.propertyType = new Chart(document.getElementById('chart-property-type'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.property_type_distribution.labels,
+                        datasets: [{
+                            data: data.property_type_distribution.values,
+                            backgroundColor: ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Chart 3: Prix moyen
+                charts.avgPrice = new Chart(document.getElementById('chart-avg-price'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.avg_price_by_governorate.labels,
+                        datasets: [{
+                            label: 'Prix Moyen (TND)',
+                            data: data.avg_price_by_governorate.values,
+                            backgroundColor: '#11998e'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                // Chart 4: Distribution des prix
+                charts.priceDist = new Chart(document.getElementById('chart-price-dist'), {
+                    type: 'line',
+                    data: {
+                        labels: data.price_distribution.bins,
+                        datasets: [{
+                            label: 'Fréquence',
+                            data: data.price_distribution.values,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                // Chart 5: Distribution des surfaces
+                charts.surfaceDist = new Chart(document.getElementById('chart-surface-dist'), {
+                    type: 'line',
+                    data: {
+                        labels: data.surface_distribution.bins,
+                        datasets: [{
+                            label: 'Fréquence',
+                            data: data.surface_distribution.values,
+                            borderColor: '#38ef7d',
+                            backgroundColor: 'rgba(56, 239, 125, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+            } catch (error) {
+                console.error('Erreur chargement graphiques:', error);
+            }
+        }
+    </script>
+</body>
+</html>

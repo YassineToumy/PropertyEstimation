@@ -1,0 +1,90 @@
+2025-12-02 07:53:49,321 - INFO - [MONGO] Connexion à 185.97.144.101:26710...
+2025-12-02 07:53:49,675 - INFO - [✓] MongoDB connecté - 36,722 documents
+2025-12-02 07:53:49,675 - INFO - 
+============================================================
+2025-12-02 07:53:49,675 - INFO - DÉMARRAGE DU NETTOYAGE
+2025-12-02 07:53:49,675 - INFO - ============================================================
+2025-12-02 07:53:49,675 - INFO - 
+============================================================
+2025-12-02 07:53:49,675 - INFO - CHARGEMENT DES DONNÉES BRUTES
+2025-12-02 07:53:49,675 - INFO - ============================================================
+2025-12-02 07:53:49,685 - INFO - 
+ Filtres MongoDB:
+2025-12-02 07:53:49,685 - INFO -   ✓ price != null AND price > 0
+2025-12-02 07:53:49,685 - INFO -   ✓ surface != null AND surface > 0
+2025-12-02 07:53:49,685 - INFO -   ✓ governorate != null
+2025-12-02 07:53:49,685 - INFO -   ✓ property_type != null
+2025-12-02 07:53:49,685 - INFO -   ✓ transaction_type in ['acheter', 'louer']
+2025-12-02 07:54:09,974 - INFO - 
+ 25,684 propriétés chargées
+2025-12-02 07:54:09,993 - INFO - 
+ Colonnes sélectionnées: price, governorate, delegation, district, property_type, transaction_type, surface, bedrooms, rooms, bathrooms
+2025-12-02 07:54:10,031 - INFO - 
+============================================================
+2025-12-02 07:54:10,031 - INFO - SUPPRESSION DES OUTLIERS
+2025-12-02 07:54:10,031 - INFO - ============================================================
+2025-12-02 07:54:10,032 - INFO - 
+ Filtrage des prix outliers...
+2025-12-02 07:54:10,047 - INFO -   • Vente: 11,440 propriétés (20k - 10M TND)
+2025-12-02 07:54:10,050 - INFO -   • Location: 13,982 propriétés (200 - 50k TND)
+2025-12-02 07:54:10,081 - INFO - 
+ Filtrage des surfaces outliers...
+2025-12-02 07:54:10,083 - INFO -   • Surfaces valides: 25,297 propriétés (10 - 5000 m²)
+2025-12-02 07:54:10,083 - INFO - 
+ Outliers supprimés:
+2025-12-02 07:54:10,083 - INFO -   • Avant: 25,684 propriétés
+2025-12-02 07:54:10,083 - INFO -   • Après: 25,297 propriétés
+2025-12-02 07:54:10,083 - INFO -   • Supprimées: 387 (1.5%)
+2025-12-02 07:54:10,090 - INFO - 
+============================================================
+2025-12-02 07:54:10,090 - INFO - GESTION DES VALEURS MANQUANTES
+2025-12-02 07:54:10,090 - INFO - ============================================================
+2025-12-02 07:54:10,090 - INFO - 
+ Valeurs manquantes AVANT:
+2025-12-02 07:54:10,100 - INFO -   • district: 23 (0.1%)
+2025-12-02 07:54:10,100 - INFO -   • bedrooms: 6,312 (25.0%)
+2025-12-02 07:54:10,100 - INFO -   • rooms: 25,297 (100.0%)
+2025-12-02 07:54:10,100 - INFO -   • bathrooms: 25,297 (100.0%)
+2025-12-02 07:54:10,151 - INFO - 
+ Bedrooms: rempli avec médiane par type
+2025-12-02 07:54:10,156 - INFO -  Delegation: rempli avec 'Unknown'
+2025-12-02 07:54:10,161 - INFO -  District: rempli avec 'Unknown'
+2025-12-02 07:54:10,163 - INFO -  Rooms: rempli avec bedrooms + 1
+2025-12-02 07:54:10,167 - INFO -  Bathrooms: rempli avec 1
+2025-12-02 07:54:10,167 - INFO - 
+ Valeurs manquantes APRÈS:
+2025-12-02 07:54:10,182 - INFO -   • bedrooms: 4,752
+2025-12-02 07:54:10,182 - INFO -   • rooms: 4,752
+2025-12-02 07:54:10,182 - INFO - 
+============================================================
+2025-12-02 07:54:10,182 - INFO - FEATURE ENGINEERING
+2025-12-02 07:54:10,183 - INFO - ============================================================
+2025-12-02 07:54:10,184 - INFO -  Créé: price_per_m2 (prix / surface)
+2025-12-02 07:54:10,184 - INFO -  Créé: bedrooms_ratio (chambres par 100m²)
+2025-12-02 07:54:10,188 - INFO -  Créé: is_luxury (1 si villa de luxe, 0 sinon)
+2025-12-02 07:54:10,195 - INFO -  Créé: location_tier (1=premium, 2=standard)
+2025-12-02 07:54:10,200 - INFO -  Créé: surface_category (petit/moyen/grand)
+2025-12-02 07:54:10,200 - INFO - 
+ Total nouvelles features: 5
+2025-12-02 07:54:10,201 - INFO -  Total colonnes maintenant: 15
+2025-12-02 07:54:10,201 - INFO - 
+============================================================
+2025-12-02 07:54:10,201 - INFO - RÉSUMÉ DU NETTOYAGE
+2025-12-02 07:54:10,201 - INFO - ============================================================
+2025-12-02 07:54:10,201 - INFO -   • Données initiales: 25,684
+2025-12-02 07:54:10,201 - INFO -   • Après filtres MongoDB: 25,684
+2025-12-02 07:54:10,201 - INFO -   • Après suppression outliers: 25,297
+2025-12-02 07:54:10,201 - INFO -   • Données finales: 25,297
+2025-12-02 07:54:10,201 - INFO -   • Total supprimé: 387 (1.5%)
+2025-12-02 07:54:10,202 - INFO - 
+============================================================
+2025-12-02 07:54:10,202 - INFO - SAUVEGARDE DES DONNÉES
+2025-12-02 07:54:10,202 - INFO - ============================================================
+2025-12-02 07:54:10,202 - INFO - 
+ Sauvegarde dans: cleaned_data.json
+2025-12-02 07:54:10,712 - INFO -  Fichier sauvegardé!
+2025-12-02 07:54:10,712 - INFO -   • Taille: 11.31 MB
+2025-12-02 07:54:10,712 - INFO -   • Propriétés: 25,297
+2025-12-02 07:54:10,712 - INFO -   • Colonnes: 15
+2025-12-02 07:54:10,761 - INFO - 
+[✓] Connexion MongoDB fermée
